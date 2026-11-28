@@ -1,48 +1,16 @@
 import logging
 
-import numpy as np
-import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
 from economic_pulse.api.main import create_app
 from economic_pulse.ingestion import catalog
-from economic_pulse.ingestion.store import TidyStore
 
 
 @pytest.fixture
-def client(settings):
-    tidy = TidyStore(settings.interim_dir)
-    idx = pd.date_range("2001-01-01", "2024-06-01", freq="MS")
-    rng = np.random.default_rng(1)
-    cpi = 100 * np.exp(np.cumsum(0.01 + rng.normal(0, 0.005, len(idx))))
-    cpi[90] *= 1.25  # one spike, so an anomaly exists
-    tidy.merge_observations(
-        "imf",
-        catalog.target().slug,
-        pd.DataFrame({"series": catalog.target().slug, "date": idx, "value": cpi}),
-    )
-    years = pd.date_range("2000-01-01", "2023-01-01", freq="YS")
-    tidy.merge_observations(
-        "world_bank",
-        "et_gdp_growth_pct",
-        pd.DataFrame({"series": "et_gdp_growth_pct", "date": years, "value": 8.0}),
-    )
-    tidy.merge_news(
-        pd.DataFrame(
-            {
-                "url": ["https://a", "https://b"],
-                "title": ["A", "B"],
-                "published_at": pd.to_datetime(["2024-01-03", "2024-02-05"], utc=True),
-                "domain": "x",
-                "language": "English",
-                "source_country": "Ethiopia",
-                "query_label": "eth_inflation",
-            }
-        )
-    )
+def client(seeded_settings):
     logging.getLogger("economic_pulse.api").setLevel(logging.WARNING)
-    return TestClient(create_app(settings))
+    return TestClient(create_app(seeded_settings))
 
 
 @pytest.fixture

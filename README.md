@@ -12,6 +12,7 @@ cp .env.example .env                  # add FRED_API_KEY; adjust DB settings if 
 uv run economic-pulse ingest          # fetch World Bank, FRED, IMF data
 uv run economic-pulse report          # data dictionary + data quality report
 uv run pytest                         # tests
+# EDA: open notebooks/eda/*.ipynb in VS Code or Jupyter with the .venv kernel (needs ingested data)
 uv run ruff check . && uv run ruff format --check .   # lint (also runs in CI)
 ```
 
@@ -27,15 +28,16 @@ src/economic_pulse/
   ingestion/           source clients (sources/), catalog, raw + tidy stores, pipeline
   storage/             SQLAlchemy models, engine, repository (upserts)
   analysis/            data quality checks and report generation
-  preprocessing/ features/ models/ evaluation/ monitoring/   later milestones
+  preprocessing/       availability-aligned monthly panel, feature pipeline
+  features/ models/ evaluation/ monitoring/   later milestones
 migrations/            Alembic migrations (DATABASE_URL from env)
 tests/unit/            pure tests, no network
 tests/integration/     database tests (SQLite; PostgreSQL when TEST_DATABASE_URL is set)
 data/raw/              append-only raw API snapshots (git-ignored)
 data/interim/          tidy per-series tables (git-ignored)
-docs/                  data sources, generated data dictionary
+docs/                  data sources, generated data dictionary, EDA findings
 reports/               generated reports
-notebooks/             EDA notebooks
+notebooks/eda/         EDA notebooks (data quality, target, features)
 configs/               experiment / model configs (later milestones)
 ```
 
@@ -44,7 +46,7 @@ configs/               experiment / model configs (later milestones)
 | Milestone | Status |
 |---|---|
 | M1 Data foundation (Issues #1–#4) | Done |
-| M2 Data quality (#5) | Done. EDA (#6) and features (#7) next |
+| M2 Data quality, EDA, features (#5–#7) | Done. See [`docs/eda_findings.md`](docs/eda_findings.md) |
 | M3–M8 | Not started |
 
 ---

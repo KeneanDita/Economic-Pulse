@@ -1,6 +1,6 @@
 # Data coverage and quality report
 
-_Generated 2026-11-28 19:28 UTC by `economic-pulse report`. Re-running on the same data gives the same results. Flagged values are **not** removed; see `data_quality_issues.csv` for every finding._
+_Generated 2026-11-28 19:45 UTC by `economic-pulse report`. Re-running on the same data gives the same results. Flagged values are **not** removed; see `data_quality_issues.csv` for every finding._
 
 ## Primary forecasting target
 

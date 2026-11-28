@@ -26,6 +26,9 @@ class SeriesSpec:
     country: str | None  # ISO3, or None for global series
     description: str = ""
     is_target: bool = False
+    # Months between the start of an observation's period and when the value is public.
+    # Used to align features to what was actually known at each forecast date.
+    publication_lag_months: int = 0
 
 
 SOURCES: dict[str, dict[str, str]] = {
@@ -49,7 +52,10 @@ COUNTRIES: dict[str, str] = {
 
 
 def _wb(code: str, country: str, slug: str, name: str, unit: str, kind: UnitKind) -> SeriesSpec:
-    return SeriesSpec("world_bank", code, slug, name, unit, kind, "annual", country)
+    # Year-Y values typically appear mid-year Y+1: 18 months after the period starts.
+    return SeriesSpec(
+        "world_bank", code, slug, name, unit, kind, "annual", country, publication_lag_months=18
+    )
 
 
 WORLD_BANK: tuple[SeriesSpec, ...] = (
@@ -121,7 +127,8 @@ WORLD_BANK: tuple[SeriesSpec, ...] = (
 
 def _fred(code: str, slug: str, name: str, unit: str, kind: UnitKind, desc: str = "") -> SeriesSpec:
     # Daily FRED series are requested as monthly averages, so everything here is monthly.
-    return SeriesSpec("fred", code, slug, name, unit, kind, "monthly", None, desc)
+    # A monthly average is complete at month end, i.e. one month after the period start.
+    return SeriesSpec("fred", code, slug, name, unit, kind, "monthly", None, desc, publication_lag_months=1)
 
 
 FRED: tuple[SeriesSpec, ...] = (
@@ -167,6 +174,7 @@ IMF: tuple[SeriesSpec, ...] = (
         "Headline CPI from the IMF CPI dataset. Year-over-year inflation derived from this is "
         "the primary forecasting target.",
         is_target=True,
+        publication_lag_months=3,
     ),
     SeriesSpec(
         "imf",
@@ -177,6 +185,7 @@ IMF: tuple[SeriesSpec, ...] = (
         "index",
         "monthly",
         "ETH",
+        publication_lag_months=3,
     ),
 )
 

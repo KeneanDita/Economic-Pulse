@@ -82,6 +82,7 @@ def data_dictionary_markdown(observations: pd.DataFrame | None = None) -> str:
                 "Country": spec.country or "global",
                 "Unit": spec.unit,
                 "Frequency": spec.frequency,
+                "Pub. lag (months)": spec.publication_lag_months,
                 "Coverage": f"{start} → {end}" if n else "not ingested",
                 "Obs": n,
             }

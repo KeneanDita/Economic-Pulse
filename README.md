@@ -16,6 +16,18 @@ uv run pytest                         # tests
 uv run ruff check . && uv run ruff format --check .   # lint (also runs in CI)
 ```
 
+### Run the app
+
+```bash
+uv run uvicorn economic_pulse.api.main:app              # API on :8000 (docs at /docs)
+uv run streamlit run src/economic_pulse/dashboard/app.py # dashboard on :8501
+uv run economic-pulse baselines                          # re-run the baseline backtest
+```
+
+The dashboard reads everything through the API (`ECONOMIC_PULSE_API_URL`, default
+`http://localhost:8000`). The API serves the tidy data written by `economic-pulse ingest`
+and picks up new ingestion runs without a restart.
+
 Full ingestion and database instructions: [`INGESTION_SETUP.md`](INGESTION_SETUP.md).
 Data sources, limitations, and the forecasting target: [`docs/data_sources.md`](docs/data_sources.md).
 
@@ -29,7 +41,11 @@ src/economic_pulse/
   storage/             SQLAlchemy models, engine, repository (upserts)
   analysis/            data quality checks and report generation
   preprocessing/       availability-aligned monthly panel, feature pipeline
-  features/ models/ evaluation/ monitoring/   later milestones
+  models/forecasting/  baseline forecasters (more models in M3/M4)
+  evaluation/          metrics, chronological split, rolling-origin backtests
+  api/                 FastAPI service (schemas, data service, endpoints)
+  dashboard/           Streamlit app (talks to the API only)
+  features/ monitoring/   later milestones
 migrations/            Alembic migrations (DATABASE_URL from env)
 tests/unit/            pure tests, no network
 tests/integration/     database tests (SQLite; PostgreSQL when TEST_DATABASE_URL is set)
@@ -47,7 +63,9 @@ configs/               experiment / model configs (later milestones)
 |---|---|
 | M1 Data foundation (Issues #1–#4) | Done |
 | M2 Data quality, EDA, features (#5–#7) | Done. See [`docs/eda_findings.md`](docs/eda_findings.md) |
-| M3–M8 | Not started |
+| M3 Baselines (#8) | Done. Classical models (#9) and explainability (#10) next |
+| M7 API (#19) and dashboard (#20) | Done, serving baseline forecasts. Docker (#21) not started |
+| M4–M6, M8 | Not started |
 
 ---
 

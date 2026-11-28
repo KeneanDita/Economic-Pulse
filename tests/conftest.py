@@ -5,6 +5,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from economic_pulse.config import Settings
@@ -36,6 +38,42 @@ def settings(tmp_path: Path) -> Settings:
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         fred_api_key="test-key",
     )
+
+
+@pytest.fixture
+def seeded_settings(settings) -> Settings:
+    """Settings whose tidy store holds a synthetic monthly CPI (with one spike), an annual
+    World Bank series, and two news articles: enough to exercise every API endpoint."""
+    from economic_pulse.ingestion import catalog
+    from economic_pulse.ingestion.store import TidyStore
+
+    tidy = TidyStore(settings.interim_dir)
+    idx = pd.date_range("2001-01-01", "2024-06-01", freq="MS")
+    rng = np.random.default_rng(1)
+    cpi = 100 * np.exp(np.cumsum(0.01 + rng.normal(0, 0.005, len(idx))))
+    cpi[90] *= 1.25  # one spike, so an anomaly exists
+    slug = catalog.target().slug
+    tidy.merge_observations("imf", slug, pd.DataFrame({"series": slug, "date": idx, "value": cpi}))
+    years = pd.date_range("2000-01-01", "2023-01-01", freq="YS")
+    tidy.merge_observations(
+        "world_bank",
+        "et_gdp_growth_pct",
+        pd.DataFrame({"series": "et_gdp_growth_pct", "date": years, "value": 8.0}),
+    )
+    tidy.merge_news(
+        pd.DataFrame(
+            {
+                "url": ["https://a", "https://b"],
+                "title": ["A", "B"],
+                "published_at": pd.to_datetime(["2024-01-03", "2024-02-05"], utc=True),
+                "domain": "x",
+                "language": "English",
+                "source_country": "Ethiopia",
+                "query_label": "eth_inflation",
+            }
+        )
+    )
+    return settings
 
 
 @pytest.fixture

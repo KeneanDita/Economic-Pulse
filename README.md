@@ -2,6 +2,55 @@
 
 An intelligent macroeconomic monitoring, forecasting, and anomaly detection platform.
 
+## Getting started
+
+Requires Python 3.14 and [uv](https://docs.astral.sh/uv/). Docker is optional (for PostgreSQL).
+
+```bash
+uv sync                               # install package and dev tools
+cp .env.example .env                  # add FRED_API_KEY; adjust DB settings if using Postgres
+uv run economic-pulse ingest          # fetch World Bank, FRED, IMF data
+uv run economic-pulse report          # data dictionary + data quality report
+uv run pytest                         # tests
+uv run ruff check . && uv run ruff format --check .   # lint (also runs in CI)
+```
+
+Full ingestion and database instructions: [`INGESTION_SETUP.md`](INGESTION_SETUP.md).
+Data sources, limitations, and the forecasting target: [`docs/data_sources.md`](docs/data_sources.md).
+
+### Repository structure
+
+```
+src/economic_pulse/
+  config.py            settings from environment / .env
+  cli.py               `economic-pulse` command (ingest, db, report)
+  ingestion/           source clients (sources/), catalog, raw + tidy stores, pipeline
+  storage/             SQLAlchemy models, engine, repository (upserts)
+  analysis/            data quality checks and report generation
+  preprocessing/ features/ models/ evaluation/ monitoring/   later milestones
+migrations/            Alembic migrations (DATABASE_URL from env)
+tests/unit/            pure tests, no network
+tests/integration/     database tests (SQLite; PostgreSQL when TEST_DATABASE_URL is set)
+data/raw/              append-only raw API snapshots (git-ignored)
+data/interim/          tidy per-series tables (git-ignored)
+docs/                  data sources, generated data dictionary
+reports/               generated reports
+notebooks/             EDA notebooks
+configs/               experiment / model configs (later milestones)
+```
+
+### Status
+
+| Milestone | Status |
+|---|---|
+| M1 Data foundation (Issues #1–#4) | Done |
+| M2 Data quality (#5) | Done. EDA (#6) and features (#7) next |
+| M3–M8 | Not started |
+
+---
+
+# Project proposal
+
 # Tailored ML Capstone: Macroeconomic Intelligence & Forecasting System
 
 Advanced level

@@ -3,7 +3,8 @@
 Commands
   ingest   fetch sources, archive raw snapshots, update tidy tables (optionally the database)
   db       apply database migrations (``db upgrade``) or load tidy tables (``db load``)
-  report   write the data dictionary and the data coverage & quality report
+  report     write the data dictionary and the data coverage & quality report
+  baselines  backtest the baseline forecasters (rolling origin, validation window)
 """
 
 from __future__ import annotations
@@ -85,6 +86,21 @@ def _cmd_report(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_baselines(_args: argparse.Namespace) -> int:
+    from economic_pulse.evaluation.baseline_report import run_baseline_evaluation, write_baseline_report
+    from economic_pulse.ingestion.store import TidyStore
+
+    settings = get_settings()
+    obs = TidyStore(settings.interim_dir).read_all_observations()
+    paths = write_baseline_report(obs, settings.reports_dir / "baselines")
+    _, scores, meta = run_baseline_evaluation(obs)
+    print(f"Validation {meta['evaluation_window'][0]} to {meta['evaluation_window'][1]}:")
+    print(scores.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    for p in paths:
+        print(f"wrote {p.relative_to(settings.project_root)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     from economic_pulse.ingestion.pipeline import ALL_SOURCES
 
@@ -112,6 +128,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("report", help="write data dictionary and data quality report")
     p.set_defaults(func=_cmd_report)
+
+    p = sub.add_parser("baselines", help="backtest baseline forecasters on the validation window")
+    p.set_defaults(func=_cmd_baselines)
     return parser
 
 

@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-11-28T20:02:31.865971+00:00",
+  "target": "et_cpi_index_monthly",
+  "target_transform": "yoy_pct",
+  "publication_lag_months": 3,
+  "horizons": [
+    1,
+    3,
+    6
+  ],
+  "evaluation_window": [
+    "2017-01",
+    "2021-12"
+  ],
+  "mase_scale": "in-sample naive MAE on the training window at step horizon + publication lag",
+  "target_last_period": "2026-08"
+}

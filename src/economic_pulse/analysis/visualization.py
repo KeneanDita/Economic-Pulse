@@ -17,6 +17,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
+from economic_pulse.analysis.events import DEVALUATIONS, ETHIOPIA_EVENTS, event_start  # noqa: F401 (re-exported)
+
 # Validated categorical order (light surface). Assign in this order; never cycle.
 CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 SEQUENTIAL_BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
@@ -39,18 +41,6 @@ SOURCE_COLORS = {
     "local": CATEGORICAL[3],
 }
 SOURCE_LABELS = {"imf": "IMF", "world_bank": "World Bank", "fred": "FRED", "local": "Local (NBE)"}
-
-# Documented economic events used to annotate Ethiopian series.
-ETHIOPIA_EVENTS: dict[str, str] = {
-    "1992-10-01": "Birr devalued",
-    "2008-06-01": "Food-price peak",
-    "2010-09-01": "Birr devalued 17%",
-    "2017-10-01": "Birr devalued 15%",
-    "2020-11-01": "Northern conflict",
-    "2024-07-01": "Birr floated",
-}
-
-DEVALUATIONS = {k: v for k, v in ETHIOPIA_EVENTS.items() if v.startswith("Birr")}
 
 FIG_DIR = Path("reports/figures/eda")
 
@@ -107,7 +97,8 @@ def annotate_events(ax: plt.Axes, events: Mapping[str, str] | None = None, label
     """
     events = ETHIOPIA_EVENTS if events is None else events
     lo, hi = (mpl.dates.num2date(x).replace(tzinfo=None) for x in ax.get_xlim())
-    visible = [(pd.Timestamp(w), t) for w, t in sorted(events.items()) if lo <= pd.Timestamp(w) <= hi]
+    starts = [(event_start(k), t) for k, t in sorted(events.items())]
+    visible = [(ts, t) for ts, t in starts if lo <= ts <= hi]
     if not visible:
         return
     if label:

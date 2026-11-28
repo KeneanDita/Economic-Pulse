@@ -1,0 +1,86 @@
+series,date,check,severity,value,detail
+et_gdp_growth_pct,1986-01-01,suspicious_change,warning,9.66161236122211,robust z=6.5 on period-over-period change
+et_gdp_growth_pct,1993-01-01,suspicious_change,warning,13.1428339363255,robust z=6.8 on period-over-period change
+et_gdp_per_capita_usd,1992-01-01,suspicious_change,warning,207.406400863847,robust z=-6.7 on period-over-period change
+et_gdp_per_capita_usd,1994-01-01,suspicious_change,warning,127.685923459033,robust z=-6.4 on period-over-period change
+et_exchange_rate_etb_usd,1972-01-01,suspicious_change,warning,2.299999999,robust z=-7.3 on period-over-period change
+et_exchange_rate_etb_usd,1973-01-01,suspicious_change,warning,2.098749999,robust z=-8.3 on period-over-period change
+et_exchange_rate_etb_usd,1992-01-01,suspicious_change,warning,2.8025,robust z=25.9 on period-over-period change
+et_exchange_rate_etb_usd,1993-01-01,suspicious_change,warning,5.0,robust z=49.9 on period-over-period change
+et_exchange_rate_etb_usd,1994-01-01,suspicious_change,warning,5.465,robust z=7.4 on period-over-period change
+et_exchange_rate_etb_usd,1995-01-01,suspicious_change,warning,6.15833333333333,robust z=10.0 on period-over-period change
+et_exchange_rate_etb_usd,1999-01-01,suspicious_change,warning,7.94225,robust z=9.2 on period-over-period change
+et_exchange_rate_etb_usd,2009-01-01,suspicious_change,warning,11.7775996725,robust z=17.4 on period-over-period change
+et_exchange_rate_etb_usd,2010-01-01,suspicious_change,warning,14.4095898080065,robust z=17.2 on period-over-period change
+et_exchange_rate_etb_usd,2011-01-01,suspicious_change,warning,16.8992257595275,robust z=13.5 on period-over-period change
+et_exchange_rate_etb_usd,2017-01-01,suspicious_change,warning,23.8661044574125,robust z=7.8 on period-over-period change
+et_exchange_rate_etb_usd,2018-01-01,suspicious_change,warning,27.4293865941666,robust z=11.7 on period-over-period change
+et_exchange_rate_etb_usd,2020-01-01,suspicious_change,warning,34.9271654040404,robust z=15.6 on period-over-period change
+et_exchange_rate_etb_usd,2021-01-01,suspicious_change,warning,43.73377831884,robust z=19.2 on period-over-period change
+et_exchange_rate_etb_usd,2022-01-01,suspicious_change,warning,51.7562150334169,robust z=14.3 on period-over-period change
+et_exchange_rate_etb_usd,2024-01-01,suspicious_change,warning,82.6013363504764,robust z=35.6 on period-over-period change
+et_broad_money_pct_gdp,2008-01-01,stale,info,,last observation 19 annual periods ago
+et_govt_debt_pct_gdp,2000-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2001-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2002-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2003-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2004-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2005-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2006-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2007-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2008-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2009-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2010-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2011-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2012-01-01,missing_value,warning,,source reported no value
+et_govt_debt_pct_gdp,2013-01-01,suspicious_change,warning,10.733283781495,robust z=-7.3 on period-over-period change
+et_govt_debt_pct_gdp,2019-01-01,stale,info,,last observation 8 annual periods ago
+et_exports_pct_gdp,2025-01-01,suspicious_change,warning,13.2837545839474,robust z=7.5 on period-over-period change
+ke_cpi_inflation_pct,1995-01-01,suspicious_change,warning,1.55432816055008,robust z=-6.4 on period-over-period change
+ng_cpi_inflation_pct,1988-01-01,suspicious_change,warning,54.5112247797671,robust z=6.1 on period-over-period change
+ng_cpi_inflation_pct,1990-01-01,suspicious_change,warning,7.36440030557696,robust z=-6.3 on period-over-period change
+ng_cpi_inflation_pct,1996-01-01,suspicious_change,warning,29.2682926829271,robust z=-6.4 on period-over-period change
+ssa_cpi_inflation_pct,1994-01-01,suspicious_change,warning,27.4479807126946,robust z=11.7 on period-over-period change
+ssa_cpi_inflation_pct,1995-01-01,suspicious_change,warning,11.4259399646619,robust z=-10.2 on period-over-period change
+crude_oil_wti_usd,2020-03-01,suspicious_change,warning,29.21,robust z=-7.3 on period-over-period change
+crude_oil_wti_usd,2020-04-01,suspicious_change,warning,16.55,robust z=-7.6 on period-over-period change
+crude_oil_wti_usd,2020-05-01,suspicious_change,warning,28.56,robust z=7.0 on period-over-period change
+us_fed_funds_rate,1961-02-01,suspicious_change,warning,2.54,robust z=7.4 on period-over-period change
+us_fed_funds_rate,1969-05-01,suspicious_change,warning,8.67,robust z=8.5 on period-over-period change
+us_fed_funds_rate,1970-03-01,suspicious_change,warning,7.76,robust z=-8.2 on period-over-period change
+us_fed_funds_rate,1973-07-01,suspicious_change,warning,10.4,robust z=12.9 on period-over-period change
+us_fed_funds_rate,1974-04-01,suspicious_change,warning,10.51,robust z=7.8 on period-over-period change
+us_fed_funds_rate,1974-07-01,suspicious_change,warning,12.92,robust z=6.7 on period-over-period change
+us_fed_funds_rate,1974-08-01,suspicious_change,warning,12.01,robust z=-6.1 on period-over-period change
+us_fed_funds_rate,1974-10-01,suspicious_change,warning,10.06,robust z=-8.6 on period-over-period change
+us_fed_funds_rate,1974-12-01,suspicious_change,warning,8.53,robust z=-6.2 on period-over-period change
+us_fed_funds_rate,1975-01-01,suspicious_change,warning,7.13,robust z=-9.4 on period-over-period change
+us_fed_funds_rate,1975-02-01,suspicious_change,warning,6.24,robust z=-6.0 on period-over-period change
+us_fed_funds_rate,1979-10-01,suspicious_change,warning,13.77,robust z=15.8 on period-over-period change
+us_fed_funds_rate,1980-03-01,suspicious_change,warning,17.19,robust z=20.6 on period-over-period change
+us_fed_funds_rate,1980-05-01,suspicious_change,warning,10.98,robust z=-44.7 on period-over-period change
+us_fed_funds_rate,1980-06-01,suspicious_change,warning,9.47,robust z=-10.2 on period-over-period change
+us_fed_funds_rate,1980-09-01,suspicious_change,warning,10.87,robust z=8.5 on period-over-period change
+us_fed_funds_rate,1980-10-01,suspicious_change,warning,12.81,robust z=13.1 on period-over-period change
+us_fed_funds_rate,1980-11-01,suspicious_change,warning,15.85,robust z=20.5 on period-over-period change
+us_fed_funds_rate,1980-12-01,suspicious_change,warning,18.9,robust z=20.6 on period-over-period change
+us_fed_funds_rate,1981-02-01,suspicious_change,warning,15.93,robust z=-21.2 on period-over-period change
+us_fed_funds_rate,1981-03-01,suspicious_change,warning,14.7,robust z=-8.3 on period-over-period change
+us_fed_funds_rate,1981-04-01,suspicious_change,warning,15.72,robust z=6.9 on period-over-period change
+us_fed_funds_rate,1981-05-01,suspicious_change,warning,18.52,robust z=18.9 on period-over-period change
+us_fed_funds_rate,1981-08-01,suspicious_change,warning,17.82,robust z=-8.2 on period-over-period change
+us_fed_funds_rate,1981-09-01,suspicious_change,warning,15.87,robust z=-13.2 on period-over-period change
+us_fed_funds_rate,1981-11-01,suspicious_change,warning,13.31,robust z=-11.9 on period-over-period change
+us_fed_funds_rate,1981-12-01,suspicious_change,warning,12.37,robust z=-6.3 on period-over-period change
+us_fed_funds_rate,1982-02-01,suspicious_change,warning,14.78,robust z=10.5 on period-over-period change
+us_fed_funds_rate,1982-07-01,suspicious_change,warning,12.59,robust z=-10.5 on period-over-period change
+us_fed_funds_rate,1982-08-01,suspicious_change,warning,10.12,robust z=-16.7 on period-over-period change
+us_fed_funds_rate,1984-10-01,suspicious_change,warning,9.99,robust z=-8.8 on period-over-period change
+us_fed_funds_rate,1984-12-01,suspicious_change,warning,8.38,robust z=-7.1 on period-over-period change
+us_fed_funds_rate,2008-02-01,suspicious_change,warning,2.98,robust z=-6.5 on period-over-period change
+us_fed_funds_rate,2020-03-01,suspicious_change,warning,0.65,robust z=-6.3 on period-over-period change
+et_cpi_index_monthly,2008-06-01,suspicious_change,warning,40.00219209036904,robust z=10.0 on period-over-period change
+et_cpi_index_monthly,2008-07-01,suspicious_change,warning,43.17260236871526,robust z=6.0 on period-over-period change
+et_cpi_index_monthly,2008-12-01,suspicious_change,warning,39.58333418370675,robust z=-6.3 on period-over-period change
+et_cpi_food_index_monthly,2008-06-01,suspicious_change,warning,43.0053280214524,robust z=8.3 on period-over-period change
+et_cpi_food_index_monthly,2023-06-01,stale,info,,last observation 42 monthly periods ago

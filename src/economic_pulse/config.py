@@ -22,6 +22,9 @@ def find_project_root(start: Path | None = None) -> Path:
     return start
 
 
+DEFAULT_CORS_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+
 @dataclass(frozen=True)
 class Settings:
     project_root: Path
@@ -33,6 +36,10 @@ class Settings:
     http_retries: int = 4
     # How far back to re-fetch on incremental runs so that source revisions are captured.
     revision_window_months: int = 24
+    # Browser origins allowed to call the API (the React dev server by default).
+    cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
+    # Built React app (``npm run build`` in frontend/). Served at / when it exists.
+    frontend_dir: Path | None = None
 
     @property
     def raw_dir(self) -> Path:
@@ -56,6 +63,13 @@ def get_settings(env_file: Path | None = None) -> Settings:
     reports_dir = Path(os.environ.get("ECONOMIC_PULSE_REPORTS_DIR") or root / "reports")
     database_url = os.environ.get("DATABASE_URL") or f"sqlite:///{data_dir / 'economic_pulse.db'}"
     fred_key = (os.environ.get("FRED_API_KEY") or "").strip() or None
+    cors_env = os.environ.get("ECONOMIC_PULSE_CORS_ORIGINS")
+    cors_origins = (
+        tuple(o.strip() for o in cors_env.split(",") if o.strip())
+        if cors_env is not None
+        else DEFAULT_CORS_ORIGINS
+    )
+    frontend_dir = Path(os.environ.get("ECONOMIC_PULSE_FRONTEND_DIR") or root / "frontend" / "dist")
 
     return Settings(
         project_root=root,
@@ -66,4 +80,6 @@ def get_settings(env_file: Path | None = None) -> Settings:
         http_timeout=float(os.environ.get("ECONOMIC_PULSE_HTTP_TIMEOUT", 45)),
         http_retries=int(os.environ.get("ECONOMIC_PULSE_HTTP_RETRIES", 4)),
         revision_window_months=int(os.environ.get("ECONOMIC_PULSE_REVISION_WINDOW_MONTHS", 24)),
+        cors_origins=cors_origins,
+        frontend_dir=frontend_dir,
     )

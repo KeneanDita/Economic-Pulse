@@ -106,3 +106,58 @@ def test_no_data_is_503_not_500(empty_client):
 def test_openapi_documents_endpoints(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert {"/api/v1/forecasts", "/api/v1/anomalies", "/api/v1/indicators/{slug}"} <= set(paths)
+
+
+# ── React frontend support ─────────────────────────────────────────────────
+def test_cors_allows_dev_server_origin(client):
+    r = client.get("/health", headers={"origin": "http://localhost:5173"})
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+    other = client.get("/health", headers={"origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in other.headers
+
+
+def test_cors_preflight(client):
+    r = client.options(
+        "/api/v1/target",
+        headers={"origin": "http://localhost:5173", "access-control-request-method": "GET"},
+    )
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_no_frontend_mounted_without_build(client):
+    assert client.get("/").status_code == 404
+
+
+@pytest.fixture
+def spa_client(seeded_settings, tmp_path):
+    from dataclasses import replace
+
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><div id=root></div>")
+    (dist / "assets" / "app-abc123.js").write_text("console.log(1)")
+    (tmp_path / "secret.txt").write_text("nope")
+    logging.getLogger("economic_pulse.api").setLevel(logging.WARNING)
+    return TestClient(create_app(replace(seeded_settings, frontend_dir=dist)))
+
+
+def test_spa_serves_index_assets_and_client_routes(spa_client):
+    root = spa_client.get("/")
+    assert root.status_code == 200 and "id=root" in root.text
+    assert root.headers["cache-control"] == "no-cache"
+    asset = spa_client.get("/assets/app-abc123.js")
+    assert asset.text == "console.log(1)" and "immutable" in asset.headers["cache-control"]
+    deep = spa_client.get("/forecasts")  # client-side route: reload must still work
+    assert deep.status_code == 200 and "id=root" in deep.text
+
+
+def test_spa_does_not_shadow_api(spa_client):
+    assert spa_client.get("/health").json()["status"] == "ok"
+    missing = spa_client.get("/api/v1/nope")
+    assert missing.status_code == 404 and missing.json()["error"]["code"] == "not_found"
+    assert spa_client.get("/openapi.json").json()["info"]["title"] == "EconomicPulse API"
+
+
+def test_spa_blocks_path_traversal(spa_client):
+    r = spa_client.get("/..%2Fsecret.txt")
+    assert "nope" not in r.text

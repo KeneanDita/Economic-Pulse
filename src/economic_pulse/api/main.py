@@ -11,11 +11,13 @@ import logging
 import time
 import uuid
 from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from economic_pulse import __version__
@@ -66,9 +68,32 @@ def _error(status: int, code: str, message: str) -> JSONResponse:
 ERRORS = {404: {"model": s.ErrorResponse}, 422: {"model": s.ErrorResponse}, 503: {"model": s.ErrorResponse}}
 
 
+# Paths the SPA fallback must never answer: unknown API routes stay JSON 404s.
+_BACKEND_PREFIXES = ("api/", "health", "docs", "redoc", "openapi.json")
+
+
+def _mount_frontend(app: FastAPI, dist: Path) -> None:
+    """Serve the built React app: real files as-is, any other path gets index.html
+    so client-side routes (e.g. /forecasts) survive a page reload."""
+    root = dist.resolve()
+    index = root / "index.html"
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith(_BACKEND_PREFIXES):
+            return _error(404, "not_found", "Not Found")
+        candidate = (root / path).resolve()
+        if path and candidate.is_relative_to(root) and candidate.is_file():
+            # Hashed build assets never change; index.html must always be revalidated.
+            cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
+            return FileResponse(candidate, headers={"cache-control": cache})
+        return FileResponse(index, headers={"cache-control": "no-cache"})
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     _configure_logging()
-    service = DataService(settings or get_settings())
+    settings = settings or get_settings()
+    service = DataService(settings)
     app = FastAPI(
         title="EconomicPulse API",
         version=__version__,
@@ -78,6 +103,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
     )
     app.state.service = service
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_methods=["GET"],
+            allow_headers=["*"],
+            expose_headers=["x-request-id"],
+        )
 
     # ── middleware and error handling ─────────────────────────────────────
     @app.middleware("http")
@@ -246,6 +279,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "sentiment_available": False,
             "note": "Article metadata only. Sentiment scoring arrives with the NLP milestone (M5).",
         }
+
+    dist = settings.frontend_dir
+    if dist is not None and (dist / "index.html").is_file():
+        _mount_frontend(app, dist)
+        log.info("serving frontend", extra={"extra_fields": {"dir": str(dist)}})
 
     return app
 

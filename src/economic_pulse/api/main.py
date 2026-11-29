@@ -15,6 +15,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -68,7 +69,8 @@ ERRORS = {404: {"model": s.ErrorResponse}, 422: {"model": s.ErrorResponse}, 503:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     _configure_logging()
-    service = DataService(settings or get_settings())
+    settings = settings or get_settings()
+    service = DataService(settings)
     app = FastAPI(
         title="EconomicPulse API",
         version=__version__,
@@ -78,6 +80,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
     )
     app.state.service = service
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_methods=["GET"],
+            allow_headers=["*"],
+            expose_headers=["x-request-id"],
+        )
 
     # ── middleware and error handling ─────────────────────────────────────
     @app.middleware("http")

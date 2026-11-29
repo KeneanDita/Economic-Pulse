@@ -106,3 +106,19 @@ def test_no_data_is_503_not_500(empty_client):
 def test_openapi_documents_endpoints(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert {"/api/v1/forecasts", "/api/v1/anomalies", "/api/v1/indicators/{slug}"} <= set(paths)
+
+
+# ── React frontend support ─────────────────────────────────────────────────
+def test_cors_allows_dev_server_origin(client):
+    r = client.get("/health", headers={"origin": "http://localhost:5173"})
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+    other = client.get("/health", headers={"origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in other.headers
+
+
+def test_cors_preflight(client):
+    r = client.options(
+        "/api/v1/target",
+        headers={"origin": "http://localhost:5173", "access-control-request-method": "GET"},
+    )
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "http://localhost:5173"
